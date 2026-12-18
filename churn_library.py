@@ -1,32 +1,22 @@
 """
-Library of functions to predict credit card churn.
+Predict which credit card customers will churn.
+
+Turn churn_library.ipynb into functions that load data, save EDA charts, encode categories, train two models, and save the models and every result image to folders.
 
 Author: Sharina V. Jones
-Date: November 2026
+Date: 2026-12-18
 """
 
 import os
 
-import matplotlib.pyplot as plt
 import pandas as pd
-import seaborn as sns
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
-sns.set_theme()
 
 EDA_DIR = "./images/eda"
 RESULTS_DIR = "./images/results"
 MODELS_DIR = "./models"
 DATA_PATH = "./data/bank_data.csv"
-RESPONSE = "Churn"
-
-
-def save_figure(pth):
-    """
-    Save and close the current figure.
-    """
-    plt.savefig(pth, bbox_inches="tight")
-    plt.close()
 
 
 def create_output_directories():
@@ -45,15 +35,16 @@ def create_output_directories():
 
 def import_data(pth):
     """
-    Return a dataframe for the csv found at pth, with the response column added.
+    Return a dataframe for the csv found at pth, with 0/1 Cancelled column.
 
     input:
             pth: a path to the csv
     output:
-            df: pandas dataframe; RESPONSE is 1 for churned customers, 0 for subscribed
+            df: pandas dataframe
     """
-    df = pd.read_csv(pth)
-    df[RESPONSE] = (df['Attrition_Flag'] == "Attrited Customer").astype(int)
+    df = pd.read_csv(pth, index_col=0)
+    df['Cancelled'] = df['Attrition_Flag'].apply(
+        lambda val: 0 if val == 'Existing Customer' else 1)
     return df
 
 
@@ -62,54 +53,35 @@ def perform_eda(df):
     Perform EDA on df and save figures.
 
     input:
-            df: pandas dataframe that includes the RESPONSE column
+            df: pandas dataframe
     output:
             None
     """
     create_output_directories()
 
-    plt.figure(figsize=(20, 10))
-    df[RESPONSE].hist()
-    save_figure(os.path.join(EDA_DIR, "churn_dist.png"))
-
-    plt.figure(figsize=(20, 10))
-    df['Customer_Age'].hist()
-    save_figure(os.path.join(EDA_DIR, "cust_age_dist.png"))
-
-    plt.figure(figsize=(20, 10))
-    df.Marital_Status.value_counts(normalize=True).plot(kind='bar')
-    save_figure(os.path.join(EDA_DIR, "marital_status_dist.png"))
-
-    plt.figure(figsize=(20, 10))
-    sns.histplot(df['Total_Trans_Ct'], stat='density', kde=True)
-    save_figure(os.path.join(EDA_DIR, "total_trans_ct_dist.png"))
-
-    plt.figure(figsize=(20, 10))
-    numeric_df = df.drop(
-        columns=[
-            "Unnamed: 0",
-            "CLIENTNUM"]).select_dtypes(
-        include="number")
-    sns.heatmap(numeric_df.corr(), annot=False, cmap='Dark2_r', linewidths=2)
-    save_figure(os.path.join(EDA_DIR, "heatmap.png"))
+    # TODO: implement
+    # Suggested steps:
+    # 1. Create a binary churn column if needed
+    # 2. Plot key distributions
+    # 3. Plot a correlation heatmap
+    # 4. Save figures into EDA_DIR
+    pass
 
 
 def encoder_helper(df, category_lst, response):
     """
-    Turn each categorical column into a new column holding the mean response (the churn rate) for that column's category.
+    Encode categorical features.
 
     input:
             df: pandas dataframe
-            category_lst: list of columns that contain categorical features
-            response: string of response name
+            category_lst: list of categorical columns
+            response: response column name
     output:
             df: updated dataframe
     """
-    df = df.copy()
-    for category in category_lst:
-        category_means = df.groupby(category)[response].mean()
-        df[f"{category}_{response}"] = df[category].map(category_means)
-    return df
+    # TODO: implement
+    pass
+
 
 def perform_feature_engineering(df, response):
     """
@@ -175,19 +147,21 @@ def train_models(x_train, x_test, y_train, y_test):
     pass
 
 
-def main():
-    """
-    Run the churn pipeline end to end.
-
-    input:
-        None
-    output:
-        None
-    """
+if __name__ == "__main__":
     create_output_directories()
+
     df = import_data(DATA_PATH)
+
     perform_eda(df)
 
+    category_columns = [
+        "Gender",
+        "Education_Level",
+        "Marital_Status",
+        "Income_Category",
+        "Card_Category",
+    ]
 
-if __name__ == "__main__":
-    main()
+    df = encoder_helper(df, category_columns, "Churn")
+    x_train, x_test, y_train, y_test = perform_feature_engineering(df, "Churn")
+    train_models(x_train, x_test, y_train, y_test)
