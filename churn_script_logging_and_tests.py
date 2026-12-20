@@ -61,12 +61,24 @@ def train_models_():
 
 
 def test_import(import_data):
-    """Test data import."""
+    """Test data that import_data reads a DataFrame with rows and columns.
+        input:
+            import_data: the function under test
+        output:
+            None
+    """
     try:
         df = import_data(DATA_PATH)
         logging.info("test_imort: file read from %s", DATA_PATH)
     except FileNotFoundError as err:
         logging.error("test_import: file not found at %s", DATA_PATH)
+        raise err
+    try:
+        assert"Churn" in df.columns
+        assert df['Churn'].isin([0,1]).all()
+        logging.info("test_import: Churn column holds %s " "Churn subscribers)", df['Churn'].sum())
+    except AssertionError as err:
+        logging.error("test_import: Churn column missing or not 0/1")
         raise err
     try:
         assert df.shape[0] > 0
@@ -81,20 +93,31 @@ def test_import(import_data):
 
 
 def test_eda(perform_eda):
-    """Test EDA."""
+    """Test that performs_eda saves every EDA image.
+    input:
+        perform_eda: the function under test
+    output:
+        None
+    """
+    expected = ['cancelled_hist.png', 'customer_age_hist.png', 'marital_status_bar.png', 'total_trans_ct_density.png', 'heatmap.png', 'contact_churn_rate.png']
+
+    # ensure previous file creation is accounted for
+    for name in expected:
+        path = os.path.join(cls.EDA_DIR, name)
+        if os.path.exists(path):
+            os.remove(path)
+    
     try:
-        df = cls.import_data(DATA_PATH)
-        perform_eda(df)
-
-        # TODO:
-        # assert output files exist
-
-        # TODO: logging success
-
+        perform_eda(cls.import_data(DATA_PATH))
     except Exception as err:
-
-        # TODO: logging failure
-
+        logging.error("test_eda: perform_eda raised %r", err)
+        raise err
+    try:
+        for file in expected:
+            assert os.path.exists(os.path.join(cls.EDA_DIR, file)), file
+        logging.info("test_test_eda: SUCCESS (%s images)", len(expected))
+    except AssertionError as err:
+        logging.error("test_eda: missing image %s", err)
         raise err
 
 
