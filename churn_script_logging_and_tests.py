@@ -145,21 +145,26 @@ def test_encoder_helper(encoder_helper):
 
 
 def test_perform_feature_engineering(perform_feature_engineering):
-    """Test feature engineering."""
+    """Test that perform_feature_engineerign returns four matching parts.
+    input:
+        perform_feature_engineering: the function under test
+    output:
+        None
+    """
     try:
-        df = cls.import_data(DATA_PATH)
-
-        # TODO:
-        # prepare data
-        # call function
-        # assert outputs
-
-        # TODO: logging success
-
-    except Exception as err:
-
-        # TODO: logging failure
-
+        df = cls.encoder_helper(cls.import_data(DATA_PATH), cls.CAT_COLUMNS, "Churn")
+        x_train, x_test, y_train, y_test = perform_feature_engineering(df, 'Churn')
+    except KeyError as err:
+        logging.error("test_erform_feature_engineering: column not found: %s", err)
+        raise err
+    try: 
+        assert len(x_train) > 0 and len(x_test) > 0
+        assert len(x_train) == len(y_train)
+        assert len(x_test) == len(y_test)
+        assert 'Churn' not in x_train.columns
+        logging.info("test_perform_feature_engineering: SUCCESS " "(%s train rows, %s test rows, %s columns)", len(x_train), len(x_test), x_train.shape[1])
+    except AssertionError as err:
+        logging.error("test_perform_feature_engineering: parts are empty, " "mismatched or include the response")
         raise err
 
 

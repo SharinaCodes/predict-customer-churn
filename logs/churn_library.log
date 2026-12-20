@@ -1,5 +1,6 @@
-2026-12-20 16:31:30,121 root - INFO - test_imort: file read from ./data/bank_data.csv
-2026-12-20 16:31:30,121 root - INFO - test_import: Churn column holds 1627 Churn subscribers)
-2026-12-20 16:31:30,121 root - INFO - test_import: SUCCESS (10127 rows, 22 columns )
-2026-12-20 16:31:32,055 root - INFO - test_test_eda: SUCCESS (6 images)
-2026-12-20 16:31:32,086 root - ERROR - test_encoder_helper: column not found 'MaritalStatus'
+2026-12-20 17:12:33,907 root - INFO - test_imort: file read from ./data/bank_data.csv
+2026-12-20 17:12:33,909 root - INFO - test_import: Churn column holds 1627 Churn subscribers)
+2026-12-20 17:12:33,909 root - INFO - test_import: SUCCESS (10127 rows, 22 columns )
+2026-12-20 17:12:35,808 root - INFO - test_test_eda: SUCCESS (6 images)
+2026-12-20 17:12:35,838 root - INFO - test_encoder_helper: SUCCESS (5 columns encoded)
+2026-12-20 17:12:35,876 root - INFO - test_perform_feature_engineering: SUCCESS (7088 train rows, 3039 test rows, 19 columns)
