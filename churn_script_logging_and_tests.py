@@ -122,21 +122,25 @@ def test_eda(perform_eda):
 
 
 def test_encoder_helper(encoder_helper):
-    """Test encoding."""
+    """Test that encoder_helper adds one filled share column per category.
+    input:
+        encoder_helper: the function under test
+    output:
+        None
+    """
     try:
-        df = cls.import_data(DATA_PATH)
-
-        # TODO:
-        # create response column
-        # call encoder_helper
-        # assert encoded columns exist
-
-        # TODO: logging success
-
-    except Exception as err:
-
-        # TODO: logging failure
-
+        df = encoder_helper(cls.import_data(DATA_PATH), cls.CAT_COLUMNS, 'Churn')
+    except KeyError as err:
+        logging.error("test_encoder_helper: column not found %s", err)
+        raise err
+    try:
+        for column in cls.CAT_COLUMNS:
+            encoded = df[f"{column}_Churn"]
+            assert encoded.notnull().all(), column
+            assert encoded.between(0, 1).all(), column
+        logging.info("test_encoder_helper: SUCCESS (%s columns encoded)", len(cls.CAT_COLUMNS))
+    except (KeyError, AssertionError) as err:
+        logging.error("test_encoder_helper: encoded column missing or not " " a share: %s", err)
         raise err
 
 

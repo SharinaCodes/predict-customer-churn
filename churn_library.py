@@ -12,6 +12,7 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from sklearn.model_selection import train_test_split
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 sns.set_theme()
@@ -20,6 +21,32 @@ EDA_DIR = "./images/eda"
 RESULTS_DIR = "./images/results"
 MODELS_DIR = "./models"
 DATA_PATH = "./data/bank_data.csv"
+
+CAT_COLUMNS = [
+    'Gender',
+    'Education_Level',
+    'Marital_Status',
+    'Income_Category',
+    'Card_Category'                
+]
+
+QUANT_COLUMNS = [
+    'Customer_Age',
+    'Dependent_count', 
+    'Months_on_book',
+    'Total_Relationship_Count', 
+    'Months_Inactive_12_mon',
+    'Contacts_Count_12_mon', 
+    'Credit_Limit', 
+    'Total_Revolving_Bal',
+    'Avg_Open_To_Buy', 
+    'Total_Amt_Chng_Q4_Q1', 
+    'Total_Trans_Amt',
+    'Total_Trans_Ct', 
+    'Total_Ct_Chng_Q4_Q1', 
+    'Avg_Utilization_Ratio'
+]
+
 
 # Utilities
 def create_output_directories():
@@ -107,7 +134,13 @@ def perform_eda(df):
 
 def encoder_helper(df, category_lst, response):
     """
-    Encode categorical features.
+    Turn each categorical column into a new column hiding the share of the response for each category.
+    input:
+        df: pandas DataFrame
+        category_lst: list of columns that contain categorical features
+        response: string of response name
+    output:
+        df: pandas DataFrame with a <column>_<response> column per category
 
     input:
             df: pandas dataframe
@@ -116,22 +149,30 @@ def encoder_helper(df, category_lst, response):
     output:
             df: updated dataframe
     """
-    # TODO: implement
-    pass
+    for cat in category_lst:
+        group_means = df.groupby(cat)[response].mean()
+        df[f"{cat}_{response}"] = df[cat].map(group_means)
+
+    return df
 
 
 def perform_feature_engineering(df, response):
     """
-    Split dataset into train and test sets.
+    Pick the model's feature columns and split rows into train and test sets.
 
     input:
-              df: pandas dataframe
-              response: response column name
+              df: encoded pandas DataFrame
+              response: string of response name
     output:
-              x_train, x_test, y_train, y_test
+              x_train: X training data
+              x_test: X testing data
+              y_train: y training data
+              y_test: y testing data
     """
-    # TODO: implement
-    pass
+    keep_cols = QUANT_COLUMNS + [f"{col}_{response}" for col in CAT_COLUMNS]
+    x_data = df[keep_cols]
+    y_data = df[response]
+    return train_test_split(x_data, y_data, test_size=0.3, random_state=42)
 
 
 def classification_report_image(
@@ -191,14 +232,6 @@ if __name__ == "__main__":
 
     perform_eda(df)
 
-    category_columns = [
-        "Gender",
-        "Education_Level",
-        "Marital_Status",
-        "Income_Category",
-        "Card_Category",
-    ]
-
-    df = encoder_helper(df, category_columns, "Churn")
+    df = encoder_helper(df, CAT_COLUMNS, "Churn")
     x_train, x_test, y_train, y_test = perform_feature_engineering(df, "Churn")
     train_models(x_train, x_test, y_train, y_test)
